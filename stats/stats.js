@@ -515,7 +515,8 @@ document.addEventListener('DOMContentLoaded', function() {
           blogEntries = blogEntries.filter(entry => 
             (entry.title && entry.title.toLowerCase().includes(searchTerm)) ||
             (entry.author && entry.author.toLowerCase().includes(searchTerm)) ||
-            (entry.website && entry.website.toLowerCase().includes(searchTerm))
+            (entry.website && entry.website.toLowerCase().includes(searchTerm)) ||
+            (entry.note && entry.note.toLowerCase().includes(searchTerm))
           );
         }
         
@@ -588,6 +589,13 @@ document.addEventListener('DOMContentLoaded', function() {
         
         infoElement.textContent = infoText;
         entryCard.appendChild(infoElement);
+
+        if (entry.note) {
+          const noteElement = document.createElement('div');
+          noteElement.className = 'entry-note';
+          noteElement.textContent = entry.note;
+          entryCard.appendChild(noteElement);
+        }
         
         // Date, with an edit affordance alongside it
         const footer = document.createElement('div');
@@ -634,6 +642,8 @@ document.addEventListener('DOMContentLoaded', function() {
             ).join('')}
             <button type="button" class="edit-clear-rating" id="edit-clear-rating">clear</button>
           </div>
+          <label>Note <span class="edit-optional">(optional)</span><textarea id="edit-note" rows="3" maxlength="500"
+            placeholder="A thought or two about it...">${esc(entry.note)}</textarea></label>
           <p class="edit-note">Edits apply to this article everywhere${
             entry.readId ? '; the rating applies to this reading on ' +
               formatDisplayDate(new Date(entry.date)) : ''
@@ -673,7 +683,8 @@ document.addEventListener('DOMContentLoaded', function() {
           url: entry.url,
           title: document.getElementById('edit-title').value.trim(),
           author: document.getElementById('edit-author').value.trim(),
-          website: document.getElementById('edit-website').value.trim()
+          website: document.getElementById('edit-website').value.trim(),
+          note: document.getElementById('edit-note').value.trim()
         };
         // Only send a rating when we know which reading it belongs to; an article
         // read twice has two independent ratings.

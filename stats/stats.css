@@ -282,6 +282,18 @@ body {
     font-size: 13px;
   }
   
+  .entry-note {
+    border-left: 2px solid #dadce0;
+    color: #555;
+    font-size: 13px;
+    font-style: italic;
+    line-height: 1.45;
+    margin-top: 6px;
+    padding-left: 8px;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
   .entry-date {
     color: #999;
     font-size: 12px;
@@ -698,7 +710,8 @@ body {
   margin-bottom: 10px;
 }
 
-.edit-modal-content input {
+.edit-modal-content input,
+.edit-modal-content textarea {
   border: 1px solid #dadce0;
   border-radius: 4px;
   box-sizing: border-box;
@@ -710,7 +723,18 @@ body {
   width: 100%;
 }
 
-.edit-modal-content input:focus {
+.edit-modal-content textarea {
+  line-height: 1.4;
+  resize: vertical;
+}
+
+.edit-optional {
+  color: #999;
+  font-size: 12px;
+}
+
+.edit-modal-content input:focus,
+.edit-modal-content textarea:focus {
   border-color: #4285f4;
   outline: none;
 }

@@ -346,6 +346,7 @@ export function buildMigrationOps(blogs, toRead) {
     op.title = op.title || b.title || '';
     op.author = op.author || b.author || '';
     op.website = op.website || b.website || hostOf(b.url);
+    op.note = op.note || b.note || '';
     if (!op.status) op.status = 'toread';
     const t = Date.parse(b.date);
     op.saved_at = Number.isFinite(t) ? Math.min(op.saved_at ?? t, t) : op.saved_at ?? null;
@@ -358,6 +359,7 @@ export function buildMigrationOps(blogs, toRead) {
     op.title = op.title || b.title || '';
     op.author = op.author || b.author || '';
     op.website = op.website || b.website || hostOf(b.url);
+    op.note = op.note || b.note || '';
     op.status = 'read';
     const t = Date.parse(b.date);
     op.reads.push({

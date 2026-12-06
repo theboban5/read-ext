@@ -368,8 +368,13 @@ chrome.runtime.onMessage.addListener((request, sender, sendResponse) => {
     getReadsForUrl: async () => {
       if (!(await isSynced())) {
         const blogs = await getBlogEntries();
-        const hit = blogs.filter((b) => b.url === request.url);
-        return { reads: hit.map((h) => ({ read_at: Date.parse(h.date), rating: h.rating })) };
+        const hit = blogs
+          .filter((b) => b.url === request.url)
+          .sort((a, b) => Date.parse(b.date) - Date.parse(a.date));
+        return {
+          entry: hit[0] || null,
+          reads: hit.map((h) => ({ read_at: Date.parse(h.date), rating: h.rating })),
+        };
       }
       const { entry, reads } = await store.readsForUrl(request.url);
       return { entry, reads };
@@ -477,18 +482,22 @@ async function writeThrough(syncedFn, legacyFn) {
   return legacyFn();
 }
 
-async function legacyMarkRead({ url, title, author, website, rating, forceNewRead }) {
+async function legacyMarkRead({ url, title, author, website, note, rating, forceNewRead }) {
   const entries = await getBlogEntries();
+  const toRead = await getToReadEntries();
+  const i = entries.findIndex((e) => e.url === url);
+  const isReread = i !== -1;
+  const typedNote = typeof note === 'string' ? note.trim() : '';
   const entry = {
     url,
     title: title || '',
     author: author || '',
     website: website || '',
+    // Same rule as the synced path: a blank note never wipes one already there.
+    note: typedNote || (isReread ? entries[i].note || '' : queuedNote(toRead, url)),
     rating: parseInt(rating, 10) || 0,
     date: new Date().toISOString(),
   };
-  const i = entries.findIndex((e) => e.url === url);
-  const isReread = i !== -1;
   // Without a server there are no read events, so a re-read appends a second row
   // -- which is what the projected shape looks like anyway.
   if (isReread && forceNewRead) entries.push(entry);
@@ -496,14 +505,18 @@ async function legacyMarkRead({ url, title, author, website, rating, forceNewRea
   else entries.push(entry);
   await setBlogEntries(entries);
 
-  const toRead = await getToReadEntries();
   const filtered = toRead.filter((e) => e.url !== url);
   if (filtered.length !== toRead.length) await setToReadEntries(filtered);
 
   return { isReread };
 }
 
-async function legacyAddToReadLater({ url, title, author, website }) {
+function queuedNote(toRead, url) {
+  const q = toRead.find((e) => e.url === url);
+  return (q && q.note) || '';
+}
+
+async function legacyAddToReadLater({ url, title, author, website, note }) {
   const blogs = await getBlogEntries();
   if (blogs.some((e) => e.url === url)) return { alreadyRead: true };
 
@@ -515,6 +528,7 @@ async function legacyAddToReadLater({ url, title, author, website }) {
     title: title || '',
     author: author || '',
     website: website || '',
+    note: (note || '').trim(),
     date: new Date().toISOString(),
   });
   await setToReadEntries(entries);
@@ -523,7 +537,7 @@ async function legacyAddToReadLater({ url, title, author, website }) {
 
 // Unmigrated installs have no read events, so the edit lands on the single row for
 // that URL. Fields left undefined stay as they were.
-async function legacyUpdateEntry({ url, title, author, website, rating }) {
+async function legacyUpdateEntry({ url, title, author, website, note, rating }) {
   const entries = await getBlogEntries();
   const i = entries.findIndex((e) => e.url === url);
   if (i === -1) throw new Error('That article is no longer here.');
@@ -534,6 +548,14 @@ async function legacyUpdateEntry({ url, title, author, website, rating }) {
   if (website !== undefined) e.website = website;
   if (rating !== undefined) e.rating = parseInt(rating, 10) || 0;
   entries[i] = e;
+
+  // The note belongs to the article, not one reading, so a re-read row (same URL,
+  // appended by legacyMarkRead) shows the same note.
+  if (note !== undefined) {
+    for (let j = 0; j < entries.length; j++) {
+      if (entries[j].url === url) entries[j] = { ...entries[j], note };
+    }
+  }
 
   await setBlogEntries(entries);
   return { success: true };

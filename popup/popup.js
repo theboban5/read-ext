@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', function() {
     const authorInput = document.getElementById('author');
     const websiteInput = document.getElementById('website');
     const ratingInput = document.getElementById('rating');
+    const noteInput = document.getElementById('note');
     const saveBtn = document.getElementById('save-btn');
     const readLaterBtn = document.getElementById('read-later-btn');
     const messageDiv = document.getElementById('message');
@@ -44,6 +45,9 @@ document.addEventListener('DOMContentLoaded', function() {
         if (response.entry) {
           if (!authorInput.value && response.entry.author) authorInput.value = response.entry.author;
           if (response.entry.title) titleInput.value = response.entry.title;
+          // Show the note you left last time so a re-read can add to it rather than
+          // replace it blind. Clearing a note is done from the stats page.
+          if (!noteInput.value && response.entry.note) noteInput.value = response.entry.note;
         }
 
         knownReads = response.reads || [];
@@ -119,6 +123,7 @@ document.addEventListener('DOMContentLoaded', function() {
         title: titleInput.value,
         author: authorInput.value,
         website: websiteInput.value,
+        note: noteInput.value.trim(),
         rating: parseInt(ratingInput.value) || 0,
         // Only ever true when we know there is an earlier read; a fresh save is
         // just a save, and a same-day double click is absorbed server-side.
@@ -153,7 +158,8 @@ document.addEventListener('DOMContentLoaded', function() {
         url: urlInput.value,
         title: titleInput.value,
         author: authorInput.value,
-        website: websiteInput.value
+        website: websiteInput.value,
+        note: noteInput.value.trim()
       }, function(response) {
         readLaterBtn.disabled = false;
 

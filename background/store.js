@@ -104,6 +104,7 @@ export async function projectRead() {
       title: e.title || '',
       author: e.author || '',
       website: e.website || '',
+      note: e.note || '',
       rating: r.rating || 0,
       date: new Date(r.read_at).toISOString(),
       // Extras the old shape did not carry. Harmless to existing consumers, and
@@ -124,6 +125,7 @@ export async function projectToRead() {
       title: e.title || '',
       author: e.author || '',
       website: e.website || '',
+      note: e.note || '',
       date: new Date(e.saved_at ?? e.created_at).toISOString(),
       urlKey: e.url_key,
     }))
@@ -174,7 +176,7 @@ async function mutate(fn) {
   return result;
 }
 
-export async function markRead({ url, title, author, website, rating, forceNewRead = false }) {
+export async function markRead({ url, title, author, website, note, rating, forceNewRead = false }) {
   const key = urlKey(url);
   if (!key) throw new Error('That page has no trackable URL.');
 
@@ -188,6 +190,7 @@ export async function markRead({ url, title, author, website, rating, forceNewRe
         title,
         author,
         website: website || hostOf(url),
+        note,
         status: 'read',
         source: 'ext',
       },
@@ -211,6 +214,7 @@ export async function markRead({ url, title, author, website, rating, forceNewRe
       title,
       author,
       website: website || hostOf(url),
+      note,
       status: 'read',
       source: 'ext',
       reads: res.row
@@ -228,7 +232,7 @@ export async function markRead({ url, title, author, website, rating, forceNewRe
   });
 }
 
-export async function addToReadLater({ url, title, author, website }) {
+export async function addToReadLater({ url, title, author, website, note }) {
   const key = urlKey(url);
   if (!key) throw new Error('That page has no trackable URL.');
 
@@ -249,6 +253,7 @@ export async function addToReadLater({ url, title, author, website }) {
         title,
         author,
         website: website || hostOf(url),
+        note,
         status: 'toread',
         saved_at: ctx.now,
         source: 'ext',
@@ -263,6 +268,7 @@ export async function addToReadLater({ url, title, author, website }) {
       title,
       author,
       website: website || hostOf(url),
+      note,
       status: 'toread',
       saved_at: ctx.now,
       source: 'ext',
@@ -280,7 +286,7 @@ export async function addToReadLater({ url, title, author, website }) {
  * Fields left undefined are untouched; fields passed as '' are cleared.
  */
 // Destructured as `key` so it does not shadow the imported urlKey() function.
-export async function updateEntry({ urlKey: key0, url, title, author, website, readId, rating }) {
+export async function updateEntry({ urlKey: key0, url, title, author, website, note, readId, rating }) {
   const key = key0 || (url ? urlKey(url) : null);
   if (!key) throw new Error('That entry has no usable URL.');
 
@@ -292,6 +298,7 @@ export async function updateEntry({ urlKey: key0, url, title, author, website, r
     if (title !== undefined) fields.title = title;
     if (author !== undefined) fields.author = author;
     if (website !== undefined) fields.website = website;
+    if (note !== undefined) fields.note = note;
 
     const row = applyEntry(
       existing,

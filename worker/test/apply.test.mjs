@@ -49,6 +49,21 @@ test('an explicit edit CAN change the author', () => {
   assert.equal(merge(base(), { author: 'Bob' }, 'force').author, 'Bob');
 });
 
+test('a re-read with a blank note keeps the note already there', () => {
+  const noted = { ...base(), note: 'loved the ending' };
+  assert.equal(merge(noted, { note: '' }), null);
+});
+
+test('a new note replaces the old one on a normal save', () => {
+  const noted = { ...base(), note: 'first take' };
+  assert.equal(merge(noted, { note: 'second take' }).note, 'second take');
+});
+
+test('an explicit edit CAN clear the note', () => {
+  const noted = { ...base(), note: 'loved the ending' };
+  assert.equal(merge(noted, { note: '' }, 'force').note, null);
+});
+
 test('an explicit edit CAN re-queue a read article', () => {
   assert.equal(merge(base(), { status: 'toread' }, 'force').status, 'toread');
 });

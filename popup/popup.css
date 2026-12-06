@@ -28,12 +28,25 @@ body {
     color: #555;
   }
   
-  input[type="text"] {
+  input[type="text"],
+  textarea {
     width: 100%;
     padding: 8px;
     box-sizing: border-box;
     border: 1px solid #ccc;
     border-radius: 4px;
+  }
+
+  textarea {
+    font-family: inherit;
+    font-size: 13px;
+    resize: vertical;
+  }
+
+  .optional {
+    color: #999;
+    font-weight: normal;
+    font-size: 12px;
   }
   
   .rating-container {
